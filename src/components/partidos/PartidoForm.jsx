@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useArbitros } from '../../hooks/useArbitros'
 import { Calendar, Clock, Save, X, AlertTriangle } from 'lucide-react'
+import Select from 'react-select'
 
 const PartidoForm = ({ onSubmit, onCancel, partido = null, loading = false }) => {
   const { arbitros } = useArbitros()
@@ -88,6 +89,12 @@ const PartidoForm = ({ onSubmit, onCancel, partido = null, loading = false }) =>
     setFormData(prev => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }))
   }
+
+  // Opciones para react-select
+  const arbitroOptions = arbitros.map(a => ({
+    value: a.id,
+    label: a.nombre_completo
+  }))
 
   return (
     <div className="card">
@@ -182,7 +189,7 @@ const PartidoForm = ({ onSubmit, onCancel, partido = null, loading = false }) =>
           </div>
         </div>
 
-        {/* Asignación de Árbitros - sin filtros, todos */}
+        {/* Asignación de Árbitros usando react-select */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
             ['arbitro_central', 'Árbitro Central *'],
@@ -195,17 +202,15 @@ const PartidoForm = ({ onSubmit, onCancel, partido = null, loading = false }) =>
           ].map(([key, label]) => (
             <div key={key}>
               <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-              <select
-                value={formData[key]}
-                onChange={(e) => handleChange(key, e.target.value)}
-                className={`input-field ${errors[key] ? 'border-red-500' : ''}`}
-                disabled={loading}
-              >
-                <option value="">Seleccionar árbitro</option>
-                {arbitros.map(a => (
-                  <option key={a.id} value={a.id}>{a.nombre_completo}</option>
-                ))}
-              </select>
+              <Select
+                options={arbitroOptions}
+                value={arbitroOptions.find(opt => opt.value === formData[key]) || null}
+                onChange={opt => handleChange(key, opt ? opt.value : '')}
+                isClearable
+                placeholder="Buscar árbitro por nombre..."
+                isDisabled={loading}
+                classNamePrefix={errors[key] ? 'border-red-500' : ''}
+              />
               {errors[key] && <p className="text-red-500 text-sm mt-1">{errors[key]}</p>}
             </div>
           ))}
